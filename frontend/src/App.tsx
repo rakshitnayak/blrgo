@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { Guide, GuideLinks } from "./Guide";
 import { StationPicker } from "./components/StationPicker";
 import type { Network, Route, UserLocation } from "./types";
 
@@ -36,11 +37,19 @@ function formatDistance(kilometers: number) {
   return kilometers < 1 ? `${Math.round(kilometers * 1000)} m` : `${kilometers.toFixed(1)} km`;
 }
 
-export default function App({ initialNetwork }: { initialNetwork: Network | null }) {
+export default function App({ initialNetwork, path = "", trip = null }: { initialNetwork: Network | null; path?: string; trip?: Route | null }) {
   const [network, setNetwork] = useState(initialNetwork);
   const [mounted, setMounted] = useState(false);
   const [origin, setOrigin] = useState("KGWA");
   const [destination, setDestination] = useState("WHTM");
+  useEffect(() => {
+    const query = new URLSearchParams(location.search);
+    const from = query.get("from"), to = query.get("to");
+    if (from && to && stationMap.has(from) && stationMap.has(to)) {
+      setOrigin(from);
+      setDestination(to);
+    }
+  }, [network]);
   const [route, setRoute] = useState<Route | null>(null);
   const [loadingRoute, setLoadingRoute] = useState(false);
   const [showAllStops, setShowAllStops] = useState(false);
@@ -152,6 +161,7 @@ export default function App({ initialNetwork }: { initialNetwork: Network | null
     return <main className="app-loading"><span className="brand-mark"><TrainIcon /></span><strong>Drawing Bengaluru’s metro network…</strong>{error && <p>{error}</p>}</main>;
   }
 
+  if (path) return <Guide path={path} network={network} trip={trip} mounted={mounted} />;
   return (
     <main className="app-shell">
       <header className="topbar">
@@ -172,7 +182,7 @@ export default function App({ initialNetwork }: { initialNetwork: Network | null
         <div className="hero-art" aria-hidden="true"><span className="orbit one"/><span className="orbit two"/><span className="city-label">BLR</span></div>
       </section>
 
-      <section className="planner-card" aria-label="Journey planner">
+      <section id="planner" className="planner-card" aria-label="Journey planner">
         <div className="location-launch">
           <span className="location-launch__icon"><LocationIcon /></span>
           <div>
@@ -280,48 +290,7 @@ export default function App({ initialNetwork }: { initialNetwork: Network | null
         </div>
       </section>
 
-      <section className="line-directory">
-        <div><p className="section-label">The whole network</p><h2>Four lines. One Bengaluru.</h2><p>Every currently operational station is available in search and on the map.</p></div>
-        <div className="line-cards">{network.lines.map((line) => (
-          <details key={line.id} className="line-stations">
-            <summary>
-              <i style={{ background: line.color }} />
-              <span><strong>{line.name} stations</strong><small>{line.stationIds.length} stops</small></span>
-              <span>{stationMap.get(line.stationIds[0])?.name} to {stationMap.get(line.stationIds.at(-1) ?? "")?.name}</span>
-            </summary>
-            <ol>{line.stationIds.map((id) => {
-              const station = stationMap.get(id)!;
-              const changes = network.lines.filter((other) => other.id !== line.id && station.lines.includes(other.id));
-              return <li key={id}>{station.name}{changes.map((other) => <small key={other.id}>Change for the {other.name}</small>)}</li>;
-            })}</ol>
-          </details>
-        ))}</div>
-      </section>
-
-      <section className="metro-guide" aria-labelledby="metro-guide-title">
-        <div className="metro-guide__intro">
-          <p className="section-label">Bengaluru metro guide</p>
-          <h2 id="metro-guide-title">Everything you need to plan a Namma Metro journey</h2>
-          <p>Use BLRGo (BLR Go) to plan a Bangalore Metro trip. Choose two stations to see where to change trains, how long the ride takes and the estimated token fare.</p>
-        </div>
-        <div className="metro-guide__cards">
-          <article>
-            <span>01</span>
-            <h3>Bengaluru Metro map and stations</h3>
-            <p>Explore every operational Namma Metro station and see how the Purple, Green, Yellow and Pink lines connect across Bengaluru.</p>
-          </article>
-          <article>
-            <span>02</span>
-            <h3>Purple, Green, Yellow and Pink Line routes</h3>
-            <p>Plan a journey on one line or find the best interchange when your route moves between different metro lines.</p>
-          </article>
-          <article>
-            <span>03</span>
-            <h3>Metro fare, travel time and nearest station</h3>
-            <p>Compare estimated token fares and stop counts, then use your location to find the Bengaluru Metro station nearest to you.</p>
-          </article>
-        </div>
-      </section>
+      <GuideLinks network={network} />
 
       <footer><div className="brand"><span className="brand-mark"><TrainIcon /></span><span><strong>BLRGo</strong><small>Made for Bengaluru</small></span></div><p>Unofficial journey planner using BMRCL timetable-derived GTFS and OpenStreetMap data. Always verify live fares and service updates with BMRCL.</p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a></footer>
     </main>

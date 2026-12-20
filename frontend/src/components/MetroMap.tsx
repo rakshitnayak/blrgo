@@ -9,7 +9,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 maplibregl.setWorkerUrl(mapLibreWorkerUrl);
 
-type Props = { network: Network; route: Route | null; userLocation: UserLocation | null; nearestStation: Station | null };
+type Props = { network: Network; route: Route | null; userLocation: UserLocation | null; nearestStation: Station | null; guide?: boolean };
 type StationView = "all" | "journey";
 
 function lineFeatures(network: Network): FeatureCollection<LineString> {
@@ -208,11 +208,11 @@ function futureLinePopup(line: FutureLineProperties): HTMLElement {
   return content;
 }
 
-export function MetroMap({ network, route, userLocation, nearestStation }: Props) {
+export function MetroMap({ network, route, userLocation, nearestStation, guide }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [showNames, setShowNames] = useState(false);
-  const [showFutureLines, setShowFutureLines] = useState(true);
+  const [showFutureLines, setShowFutureLines] = useState(!guide);
   const [stationView, setStationView] = useState<StationView>("all");
   const [mapUnavailable, setMapUnavailable] = useState(false);
   const [mapAttempt, setMapAttempt] = useState(0);
@@ -421,7 +421,7 @@ export function MetroMap({ network, route, userLocation, nearestStation }: Props
         duration: 900,
       });
     };
-    if (map.loaded()) update(); else map.once("load", update);
+    if (map.getSource("route")) update(); else map.once("load", update);
   }, [network, nearestStation, route, showFutureLines, stationView, userLocation]);
 
   useEffect(() => {

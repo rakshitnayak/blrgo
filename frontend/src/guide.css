@@ -1,0 +1,28 @@
+.guide, .guide-links { width: min(1140px, 92%); margin: auto; }
+.guide-links { margin-block: 44px; font-size: .9rem; }
+.guide-links div, .guide-stats, .guide header, .guide h2 { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.guide-links div { border-top: 1px solid #d6dbd6; padding: 16px 0; }
+.guide-links strong { min-width: 120px; }
+.guide-links i, .guide h2 i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 7px; }
+.guide-links a:hover, .guide li a, .guide header a:last-child { text-decoration: underline; text-underline-offset: 4px; }
+.guide header { justify-content: space-between; padding: 22px 0; margin-bottom: 32px; border-bottom: 1px solid #d6dbd6; }
+.guide header .brand { font-size: 1.5rem; font-weight: 800; }
+.guide h1 { font-size: clamp(2rem,4vw,3.5rem); letter-spacing: -.045em; margin: 0; }
+.guide p, .guide small { color: #506057; line-height: 1.6; }
+.guide-stats { margin: 24px 0; font-size: .94rem; }
+.guide-body { display: grid; grid-template-columns: 2fr 3fr; gap: 24px; align-items: start; }
+.guide-body section { background: white; border-radius: 20px; padding: 24px; }
+.guide h2 { gap: 4px; margin: 0; }
+.guide ol { padding-left: 28px; }
+.guide li { padding: 10px 4px; border-top: 1px solid #e6e9e5; }
+.guide li a { display: block; font-size: .875rem; margin: 6px 0; color: #285c47; }
+.guide aside { position: sticky; top: 12px; }
+.guide .map-card { height: clamp(400px,65vh,610px); }
+.guide-plan { display: block; text-align: center; background: var(--mango); padding: 15px; border-radius: 12px; margin-top: 12px; font-weight: 700; }
+.guide .guide-links { width: 100%; }
+@media (max-width: 850px) {
+  .guide-body { grid-template-columns: minmax(0,1fr); }
+  .guide aside { position: static; grid-row: 1; }
+  .guide-links strong { width: 100%; }
+  .guide .map-toolbar { flex-wrap: wrap; right: 50px; }
+}

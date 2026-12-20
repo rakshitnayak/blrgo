@@ -6,9 +6,10 @@ import "./styles.css";
 
 const root = document.getElementById("root")!;
 const snapshot = document.getElementById("network-data")?.textContent;
+const page = snapshot ? JSON.parse(snapshot) : { initialNetwork: null, path: location.pathname.replace(/^\/|\/$/g, "") };
 const app = (
   <React.StrictMode>
-    <App initialNetwork={snapshot ? JSON.parse(snapshot) : null} />
+    <App {...page} />
   </React.StrictMode>
 );
 if (snapshot) ReactDOM.hydrateRoot(root, app);
