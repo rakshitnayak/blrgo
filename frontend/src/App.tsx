@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import { MetroMap } from "./components/MetroMap";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { StationPicker } from "./components/StationPicker";
 import type { Network, Route, UserLocation } from "./types";
+
+const MetroMap = lazy(() => import("./components/MetroMap").then(({ MetroMap }) => ({ default: MetroMap })));
 
 function TrainIcon() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M8 21l2-3m6 3-2-3M8 8h8M8 13h.01M16 13h.01"/></svg>;
@@ -35,8 +36,9 @@ function formatDistance(kilometers: number) {
   return kilometers < 1 ? `${Math.round(kilometers * 1000)} m` : `${kilometers.toFixed(1)} km`;
 }
 
-export default function App() {
-  const [network, setNetwork] = useState<Network | null>(null);
+export default function App({ initialNetwork }: { initialNetwork: Network | null }) {
+  const [network, setNetwork] = useState(initialNetwork);
+  const [mounted, setMounted] = useState(false);
   const [origin, setOrigin] = useState("KGWA");
   const [destination, setDestination] = useState("WHTM");
   const [route, setRoute] = useState<Route | null>(null);
@@ -51,6 +53,8 @@ export default function App() {
   const [nearestDistance, setNearestDistance] = useState<number | null>(null);
 
   useEffect(() => {
+    setMounted(true);
+    if (initialNetwork) return;
     fetch("/api/network")
       .then((response) => {
         if (!response.ok) throw new Error();
@@ -58,7 +62,7 @@ export default function App() {
       })
       .then(setNetwork)
       .catch(() => setError("We couldn't reach the journey service. Start the Spring Boot API and refresh."));
-  }, []);
+  }, [initialNetwork]);
 
   async function planJourney() {
     if (!origin || !destination || origin === destination) return;
@@ -162,7 +166,7 @@ export default function App() {
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="kicker"><span /> Bengaluru, moving better</p>
-          <h1>Move through Bengaluru.<br/><em>Start from where you are.</em></h1>
+          <h1>Bengaluru Metro map<br/><em>and route planner</em></h1>
           <p>Find your nearest station or plan a trip across the live Namma Metro network.</p>
         </div>
         <div className="hero-art" aria-hidden="true"><span className="orbit one"/><span className="orbit two"/><span className="city-label">BLR</span></div>
@@ -222,7 +226,9 @@ export default function App() {
 
         <div className={`travel-workspace ${route ? "has-route" : ""}`}>
           <div className="map-card">
-            <MetroMap network={network} route={route} userLocation={userLocation} nearestStation={nearestStation} />
+            <Suspense fallback={null}>
+              {mounted && <MetroMap network={network} route={route} userLocation={userLocation} nearestStation={nearestStation} />}
+            </Suspense>
             <div className="map-note"><span>◎</span><div><strong>Live and future network</strong><small>Dashed routes are indicative, not live service. Select a station or future line for details.</small></div></div>
           </div>
 
@@ -276,14 +282,27 @@ export default function App() {
 
       <section className="line-directory">
         <div><p className="section-label">The whole network</p><h2>Four lines. One Bengaluru.</h2><p>Every currently operational station is available in search and on the map.</p></div>
-        <div className="line-cards">{network.lines.map((line) => <article key={line.id}><i style={{ background: line.color }}/><span><strong>{line.name} route</strong><small>{line.stationIds.length} Namma Metro stations</small></span><b>{stationMap.get(line.stationIds[0])?.name}<ArrowIcon />{stationMap.get(line.stationIds.at(-1) ?? "")?.name}</b></article>)}</div>
+        <div className="line-cards">{network.lines.map((line) => (
+          <details key={line.id} className="line-stations">
+            <summary>
+              <i style={{ background: line.color }} />
+              <span><strong>{line.name} stations</strong><small>{line.stationIds.length} stops</small></span>
+              <span>{stationMap.get(line.stationIds[0])?.name} to {stationMap.get(line.stationIds.at(-1) ?? "")?.name}</span>
+            </summary>
+            <ol>{line.stationIds.map((id) => {
+              const station = stationMap.get(id)!;
+              const changes = network.lines.filter((other) => other.id !== line.id && station.lines.includes(other.id));
+              return <li key={id}>{station.name}{changes.map((other) => <small key={other.id}>Change for the {other.name}</small>)}</li>;
+            })}</ol>
+          </details>
+        ))}</div>
       </section>
 
       <section className="metro-guide" aria-labelledby="metro-guide-title">
         <div className="metro-guide__intro">
           <p className="section-label">Bengaluru metro guide</p>
           <h2 id="metro-guide-title">Everything you need to plan a Namma Metro journey</h2>
-          <p>BLRGo is a Bengaluru Metro route planner for checking the network map, station sequence, line changes, estimated fare and travel time before you leave.</p>
+          <p>Use BLRGo (BLR Go) to plan a Bangalore Metro trip. Choose two stations to see where to change trains, how long the ride takes and the estimated token fare.</p>
         </div>
         <div className="metro-guide__cards">
           <article>

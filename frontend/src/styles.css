@@ -167,3 +167,12 @@ footer { padding: 35px clamp(24px, 5vw, 76px); color: #a9bab1; background: #102d
 }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+.line-stations { background: var(--paper); border: 1px solid #dfdfd9; border-radius: 13px; }
+.line-stations summary { cursor: pointer; display: grid; grid-template-columns: 6px 1fr 1.2fr auto; align-items: center; gap: 12px; padding: 14px; font-size: .875rem; }
+.line-stations summary::-webkit-details-marker { display: none; }
+.line-stations summary i { height: 100%; border-radius: 4px; }
+.line-stations summary::after { content: "+"; font-size: 1.25rem; }
+.line-stations[open] summary::after { content: "−"; }
+.line-stations small { display: block; color: #496654; font-size: .8125rem; }
+.line-stations ol { margin: 0 14px 14px; padding: 12px 0 0 30px; border-top: 1px solid #dfdfd9; line-height: 1.7; }
+.line-stations li::marker { color: #657169; }
