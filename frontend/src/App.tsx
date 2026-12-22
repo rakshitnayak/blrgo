@@ -45,9 +45,9 @@ export default function App({ initialNetwork, path = "", trip = null }: { initia
   useEffect(() => {
     const query = new URLSearchParams(location.search);
     const from = query.get("from"), to = query.get("to");
-    if (from && to && stationMap.has(from) && stationMap.has(to)) {
-      setOrigin(from);
-      setDestination(to);
+    if ((from || to) && (!from || stationMap.has(from)) && (!to || stationMap.has(to))) {
+      setOrigin(from ?? "");
+      setDestination(to ?? "");
     }
   }, [network]);
   const [route, setRoute] = useState<Route | null>(null);

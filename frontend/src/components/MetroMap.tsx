@@ -211,7 +211,7 @@ function futureLinePopup(line: FutureLineProperties): HTMLElement {
 export function MetroMap({ network, route, userLocation, nearestStation, guide }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const [showNames, setShowNames] = useState(false);
+  const [showNames, setShowNames] = useState(Boolean(guide && nearestStation));
   const [showFutureLines, setShowFutureLines] = useState(!guide);
   const [stationView, setStationView] = useState<StationView>("all");
   const [mapUnavailable, setMapUnavailable] = useState(false);
@@ -403,6 +403,10 @@ export function MetroMap({ network, route, userLocation, nearestStation, guide }
       locationSource?.setData(userLocationFeatures(userLocation));
       const nearestLinkSource = map.getSource("nearest-link") as GeoJSONSource | undefined;
       nearestLinkSource?.setData(nearestLinkFeatures(userLocation, nearestStation));
+      if (guide && nearestStation && !userLocation) {
+        map.jumpTo({ center: [nearestStation.longitude, nearestStation.latitude], zoom: 15 });
+        return;
+      }
       const bounds = new maplibregl.LngLatBounds();
       if (stationView === "journey" && route) {
         route.stops.forEach((station) => bounds.extend([station.longitude, station.latitude]));
